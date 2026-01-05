@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaSense | Advanced Water Analytics</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- GLOBAL VARIABLES (UPDATED: LIGHTER THEME) --- */
+        :root {
+            /* Lighter background palette */
+            --bg-main: #f0f9ff; /* Very light blue */
+            --glass-bg: rgba(255, 255, 255, 0.75); /* More opaque white glass */
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --text-primary: #0f172a; /* Dark text for contrast */
+            --text-secondary: #475569; /* Medium gray text */
+            
+            --accent: #0ea5e9; /* Slightly deeper bright blue for pop */
+            --accent-glow: rgba(14, 165, 233, 0.4);
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg-main);
+            /* Lighter, brighter gradient background nodes */
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.2) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.2) 0px, transparent 50%),
+                linear-gradient(to bottom right, #e0f2fe, #f0f9ff);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: 'Manrope', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            color: var(--text-primary);
+        }
+
+        h1 { font-size: 4rem; margin-bottom: 1rem; letter-spacing: -1px; }
+        h2 { font-size: 2.5rem; margin-bottom: 2rem; border-bottom: 2px solid rgba(14, 165, 233, 0.2); padding-bottom: 15px; display: inline-block; }
+        p { color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 1.1rem; }
+        strong { color: var(--text-primary); font-weight: 700; }
+
+        /* --- LAYOUT --- */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            margin: 100px 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        section.visible { opacity: 1; transform: translateY(0); }
+
+        /* --- HERO SECTION --- */
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-title span {
+            /* Brighter gradient for the title */
+            background: linear-gradient(90deg, #0ea5e9, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            max-width: 600px;
+            margin: 0 auto 40px;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 400;
+            color: var(--text-secondary);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            padding: 0 20px;
+        }
+
+        .nav-glass {
+            /* Lighter nav bar */
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            padding: 15px 40px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px -10px rgba(14, 165, 233, 0.15);
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-glass a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-glass a:hover { color: var(--accent); }
+
+        /* --- CARDS & CONTENT --- */
+        .glass-card {
+            background: var(--glass-bg);
+            border: 2px solid #ffffff; /* Distinct white border */
+            border-radius: 25px;
+            padding: 40px;
+            backdrop-filter: blur(15px);
+            /* Soft blue shadow */
+            box-shadow: 0 20px 40px rgba(14, 165, 233, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(14, 165, 233, 0.15);
+        }
+
+        .highlight-text {
+            border-left: 4px solid var(--accent);
+            padding-left: 25px;
+            margin: 25px 0;
+            background: linear-gradient(90deg, rgba(14, 165, 233, 0.05) 0%, transparent 100%);
+            border-radius: 0 10px 10px 0;
+        }
+
+        /* --- TABLES --- */
+        .table-container {
+            overflow-x: auto;
+            margin: 30px 0;
+            border-radius: 15px;
+            border: 1px solid rgba(14, 165, 233, 0.1);
+            background: rgba(255,255,255,0.5);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        th {
+            /* Lighter header background */
+            background: rgba(14, 165, 233, 0.1);
+            color: var(--accent);
+            padding: 15px;
+            text-align: center;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid rgba(14, 165, 233, 0.1);
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(14, 165, 233, 0.05); color: var(--text-primary); }
+
+        .result-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .badge-success { background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid var(--success); }
+        .badge-fail { background: rgba(239, 68, 68, 0.1); color: var(--error); border: 1px solid var(--error); }
+
+        /* --- TEAM SECTION --- */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .team-card {
+            background: var(--glass-bg);
+            border: 2px solid #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(14, 165, 233, 0.05);
+        }
+
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transition: 0.3s;
+            transform-origin: left;
+        }
+
+        .team-card:hover::before { transform: scaleX(1); }
+        
+        .team-icon {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 20px;
+            background: rgba(14, 165, 233, 0.1);
+            padding: 15px;
+            border-radius: 50%;
+        }
+
+        .team-card h4 { font-weight: 700; margin-bottom: 5px;}
+
+        .team-email {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 10px;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        /* --- SPECIAL DESIGNER CARD STYLES (The "Fager" Part) --- */
+        #designer-card {
+            border: 2px solid var(--accent); /* Distinct blue border */
+            box-shadow: 0 0 30px var(--accent-glow); /* Blue glow effect */
+            transform: scale(1.05); /* Slightly larger */
+            background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(230, 245, 255, 0.9));
+        }
+
+        #designer-card::before {
+            transform: scaleX(1); /* Top bar always visible */
+            height: 5px;
+        }
+
+        #designer-card h4 {
+            color: var(--accent);
+            font-size: 1.3rem;
+        }
+
+        .designer-badge {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .crown-icon {
+            color: gold;
+            margin-left: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            padding: 50px 20px;
+            border-top: 1px solid rgba(14, 165, 233, 0.2);
+            margin-top: 50px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            background: rgba(14, 165, 233, 0.05);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 class="hero-title">Aqua<span>Sense</span></h1>
+        <p class="hero-subtitle">Innovative Water Quality Monitoring Solutions using Recycled Electronics.</p>
+        <p style="font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; opacity: 0.8; color: var(--accent); font-weight: 700;">El Sadat STEM School | 2025 - 2026</p>
+        <div class="scroll-indicator">
+            <i class="fas fa-chevron-down fa-2x" style="color: var(--accent);"></i>
+        </div>
+    </header>
+
+    <nav>
+        <div class="nav-glass">
+            <a href="#abstract">Abstract</a>
+            <a href="#methodology">Methodology</a>
+            <a href="#results">Analytics</a>
+            <a href="#team">Team</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <section id="abstract" class="glass-card">
+            <h2><i class="fas fa-water" style="margin-right: 15px; color: var(--accent);"></i>Abstract</h2>
+            <p>
+                Water scarcity and quality deterioration pose a major challenge to the sustainable development of Egypt. 
+                Effective management of water is essential. The particular issue that this project addresses is the unavailability 
+                of affordable Electrical Conductivity (EC) monitoring equipment, which is critical for measuring salinity 
+                in agricultural and environmental processes.
+            </p>
+            <div class="highlight-text">
+                <p><strong>Our Solution:</strong> A Low-Cost Electrical Conductivity Meter constructed from upcycled electronic waste.</p>
+                <p><strong>Design Criteria:</strong> Zero-cost material, functional precision, and ease of DIY implementation.</p>
+            </div>
+            <p>
+                The prototype measures water conductivity and temperature using a low-voltage analog circuit. 
+                Strict testing showed the prototype is viable with high accuracy compared to standard solutions.
+            </p>
+        </section>
+
+        <section id="methodology" class="glass-card">
+            <h2><i class="fas fa-cogs" style="margin-right: 15px; color: var(--accent);"></i>Methodology</h2>
+            <p>The construction and testing process followed a rigorous scientific approach:</p>
+            <ul style="list-style: none; padding-left: 0;">
+                <li style="margin-bottom: 15px; display: flex; align-items: center;">
+                    <i class="fas fa-check-circle" style="color: var(--success); margin-right: 15px; font-size: 1.2rem;"></i> 
+                    <span><strong>Component Extraction:</strong> Electronic parts were salvaged from old devices (radios, switches) to ensure zero cost.</span>
+                </li>
+                <li style="margin-bottom: 15px; display: flex; align-items: center;">
+                    <i class="fas fa-check-circle" style="color: var(--success); margin-right: 15px; font-size: 1.2rem;"></i>
+                    <span><strong>Circuit Assembly:</strong> Copper electrodes were fixed in a plastic housing. An analog needle meter was used for voltage output, paired with an NTC thermistor for temperature compensation.</span>
+                </li>
+                <li style="margin-bottom: 15px; display: flex; align-items: center;">
+                    <i class="fas fa-check-circle" style="color: var(--success); margin-right: 15px; font-size: 1.2rem;"></i>
+                    <span><strong>Calibration:</strong> The device was calibrated using distilled water, tap water, and controlled salt solutions.</span>
+                </li>
+            </ul>
+        </section>
+
+        <section id="results" class="glass-card">
+            <h2><i class="fas fa-chart-bar" style="margin-right: 15px; color: var(--accent);"></i>Results & Analytics</h2>
+            
+            <div style="margin-bottom: 50px;">
+                <h3>Phase 1: Temperature Calibration</h3>
+                <p>We calibrated our prototype's temperature sensor against a standard thermometer. The results showed high consistency with a minimal margin of error.</p>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Trial</th>
+                                <th>Voltage Output</th>
+                                <th>Prototype Reading (°C)</th>
+                                <th>Thermometer Reading (°C)</th>
+                                <th>Error %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td>5 V</td><td>32.7 ± 0.5</td><td>32 ± 1</td><td>-2.1%</td></tr>
+                            <tr><td>2</td><td>7 V</td><td>17.6 ± 0.5</td><td>18 ± 1</td><td>2.2%</td></tr>
+                            <tr><td>3</td><td>7 V</td><td>17.6 ± 0.5</td><td>18.5 ± 1</td><td>4.8%</td></tr>
+                            <tr><td>4</td><td>3 V</td><td>51.96 ± 0.5</td><td>53 ± 1</td><td>1.96%</td></tr>
+                            <tr><td>5</td><td>6 V</td><td>25 ± 0.5</td><td>24 ± 1</td><td>-4.1%</td></tr>
+                            <tr><td>6</td><td>18 V</td><td>70 ± 0.5</td><td>70.5 ± 1</td><td>0.7%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="text-align: right; margin-top: 10px;">
+                    <span class="result-badge badge-success">Total Average Error: 3.17%</span>
+                </div>
+            </div>
+
+            <div>
+                <h3>Phase 2: Conductivity & Salinity</h3>
+                
+                <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;">
+                    <div style="flex: 1; min-width: 300px; background: rgba(239, 68, 68, 0.05); padding: 20px; border-radius: 15px; border: 1px solid rgba(239, 68, 68, 0.2);">
+                        <h4 style="color: var(--error);"><i class="fas fa-times-circle"></i> Trial 01: Initial Test</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary);">Readings were inaccurate due to impurities found in the distilled water source, rendering the results unreliable.</p>
+                        <span class="result-badge badge-fail">Status: Unreliable</span>
+                    </div>
+
+                    <div style="flex: 1; min-width: 300px; background: rgba(16, 185, 129, 0.05); padding: 20px; border-radius: 15px; border: 1px solid rgba(16, 185, 129, 0.2);">
+                        <h4 style="color: var(--success);"><i class="fas fa-check-circle"></i> Trial 02: Purified Test</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary);">Using properly purified distilled water corrected the error. Results were accurate, reliable, and consistent with the design.</p>
+                        <span class="result-badge badge-success">Total Error: 1.65%</span>
+                    </div>
+                </div>
+
+                <p><strong>Detailed Data for Trial 02 (Successful):</strong></p>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Salt (g) / 570g Water</th>
+                                <th>Voltage (V)</th>
+                                <th>Current (mA)</th>
+                                <th>Prototype PPM</th>
+                                <th>Standard TDS Meter PPM</th>
+                                <th>Error %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0%</td></tr>
+                            <tr><td>1</td><td>2 ± 0.5</td><td>4 ± 0.5</td><td>27.8</td><td>28</td><td>0.7%</td></tr>
+                            <tr><td>2</td><td>5 ± 0.5</td><td>10</td><td>27.8</td><td>26.5</td><td>-4.9%</td></tr>
+                            <tr><td>3</td><td>4 ± 0.5</td><td>6</td><td>11.55</td><td>11.5</td><td>-0.4%</td></tr>
+                            <tr><td>4</td><td>3 ± 0.5</td><td>5</td><td>19.75</td><td>20</td><td>1.25%</td></tr>
+                            <tr><td>5</td><td>7 ± 0.5</td><td>7.5</td><td>6.68</td><td>6.5</td><td>-2.7%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="highlight-text">
+                <p><strong>Analysis:</strong> The prototype demonstrated a direct relationship between salt concentration and voltage, validating Ohm's Law in the context of ionic conductivity.</p>
+            </div>
+        </section>
+
+        <section class="glass-card">
+            <h2><i class="fas fa-lightbulb" style="margin-right: 15px; color: var(--accent);"></i>Conclusion</h2>
+            <p>
+                The AquaSense prototype successfully met design specifications by measuring water conductivity with high accuracy (approx. 95% proximity to standard devices). 
+                The project proves that discarded electronic waste can be upcycled into valuable scientific instruments for developing nations.
+            </p>
+        </section>
+
+        <section id="team">
+            <h2 style="text-align: center; border: none; display: block; margin-bottom: 40px;">The Innovators</h2>
+            <div class="team-grid">
+                
+                <div class="team-card" id="designer-card">
+                    <div class="designer-badge">Lead Web Designer</div>
+                    <i class="fas fa-code team-icon"></i>
+                    <h4>Abdelrahman Mostafa Alganzory <i class="fas fa-crown crown-icon"></i></h4>
+                    <div class="team-email">abdelrahman.2524009@stemelsadat.moe.edu.eg</div>
+                </div>
+
+                <div class="team-card">
+                    <i class="fas fa-user-graduate team-icon"></i>
+                    <h4>Adam Hegazy</h4>
+                    <div class="team-email">adam.2524025@stemelsadat.moe.edu.eg</div>
+                </div>
+
+                <div class="team-card">
+                    <i class="fas fa-laptop-code team-icon"></i>
+                    <h4>Ali Abdelnaby</h4>
+                    <div class="team-email">ali.25240125@stemelsadat.moe.edu.eg</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 50px; color: var(--text-secondary); font-weight: 500;">
+                <p>Acknowledgements: Special thanks to Ms. Taqia, Mr. Ibrahim Ghazy, Ms. Shereen, and Mr. Yehia for their guidance.</p>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 AquaSense Project. El Sadat STEM School. <br> Designed with <i class="fas fa-heart" style="color: var(--error);"></i> by Abdelrahman Alganzory.</p>
+    </footer>
+
+    <script>
+        // Simple Intersection Observer for Fade-in Animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('section').forEach((section) => {
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
